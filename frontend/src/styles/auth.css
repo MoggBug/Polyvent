@@ -6,6 +6,124 @@
   align-items: center;
   gap: 10px;
 }
+
+.register-panel {
+  max-width: 540px;
+  margin-inline: auto;
+}
+.register-panel h1 {
+  margin-block: 12px 10px;
+  font-size: 31px;
+  letter-spacing: -1.2px;
+}
+.register-panel input[aria-describedby] {
+  margin-bottom: 5px;
+}
+.field-hint {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-block: 0 20px;
+}
+.login-help a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.form-success {
+  color: #315b41;
+  background: #edf2e7;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-block: 16px;
+}
+.admin-description {
+  margin-block: -15px 30px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.admin-users {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.admin-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.admin-user > div {
+  min-width: 0;
+}
+.admin-user h2 {
+  font-size: 18px;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+.admin-user > div > p {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.role-editor {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) auto;
+  gap: 8px 12px;
+  max-width: 100%;
+}
+.role-editor label,
+.role-editor p {
+  grid-column: 1 / -1;
+}
+.role-editor label {
+  font-size: 11px;
+}
+.role-editor select {
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px;
+  color: var(--ink);
+  background: #fffefa;
+  border: 1px solid #d9ddd0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+}
+.role-editor .button {
+  min-height: 42px;
+  padding: 10px 16px;
+}
+.role-editor .button:disabled {
+  opacity: 0.5;
+}
+.role-editor .form-error,
+.role-editor .form-success {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .admin-user {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px;
+  }
+  .role-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .register-panel h1 {
+    font-size: 28px;
+  }
+}
 .header-actions {
   gap: 18px;
 }

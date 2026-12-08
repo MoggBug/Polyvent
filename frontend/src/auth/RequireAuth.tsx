@@ -20,7 +20,7 @@ export function RequireAuth({ children, role }: { children: ReactNode; role?: Ro
       </main>
     );
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
-  if (role && user.role !== role) {
+  if (role && user.role !== role && user.role !== 'ADMIN') {
     return (
       <main className="container detail-page access-denied">
         <span className="eyebrow">ДОСТУП ОГРАНИЧЕН</span>

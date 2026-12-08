@@ -128,6 +128,12 @@ export function AccountPage({
               <ArrowUpRight size={16} />
             </Link>
           )}
+          {area === 'account' && profile.role === 'ADMIN' && (
+            <Link className="workspace-link" to="/admin">
+              Управление пользователями
+              <ArrowUpRight size={16} />
+            </Link>
+          )}
         </section>
       </div>
     </main>

@@ -8,6 +8,8 @@ import { LoginPage } from '../pages/LoginPage';
 import { AccountPage } from '../pages/AccountPage';
 import { AccountMenu } from '../components/AccountMenu';
 import { RequireAuth } from '../auth/RequireAuth';
+import { RegisterPage } from '../pages/RegisterPage';
+import { AdminPage } from '../pages/AdminPage';
 
 export function App() {
   return (
@@ -43,6 +45,8 @@ export function App() {
 <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
 <Route path="/organizer" element={<RequireAuth role="ORGANIZER"><AccountPage area="organizer" /></RequireAuth>} />
 <Route path="/moderation" element={<RequireAuth role="MODERATOR"><AccountPage area="moderation" /></RequireAuth>} />
+<Route path="/register" element={<RegisterPage />} />
+<Route path="/admin" element={<RequireAuth role="ADMIN"><AdminPage /></RequireAuth>} />
 
           <Route
             path="/"

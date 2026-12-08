@@ -8,14 +8,15 @@ export function LoginPage() {
   const { user, loading, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [username, setUsername] = useState('');
+  const registration = location.state as { registered?: boolean; username?: string } | null;
+  const [username, setUsername] = useState(registration?.username || '');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const requested = (location.state as { from?: string } | null)?.from;
   const destination =
-    requested && ['/account', '/organizer', '/moderation'].includes(requested)
+    requested && ['/account', '/organizer', '/moderation', '/admin'].includes(requested)
       ? requested
       : '/account';
 
@@ -73,6 +74,11 @@ export function LoginPage() {
           <span className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
           <h2 id="login-heading">С возвращением</h2>
           <p className="login-description">Войди, чтобы продолжить знакомство с кампусом.</p>
+          {registration?.registered && (
+            <p className="form-success" role="status">
+              Аккаунт создан. Войдите с новым логином и паролем.
+            </p>
+          )}
           <form onSubmit={(event) => void submit(event)} aria-label="Вход в аккаунт">
             <label htmlFor="username">Логин</label>
             <input
@@ -123,7 +129,9 @@ export function LoginPage() {
               <ArrowUpRight size={19} />
             </button>
           </form>
-          <p className="login-help">Учебную учётную запись выдаёт команда проекта.</p>
+          <p className="login-help">
+            Нет аккаунта? <Link to="/register">Создать аккаунт</Link>
+          </p>
         </section>
       </div>
     </main>
