@@ -1,6 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { AboutPage } from '../pages/AboutPage';
+import { CatalogPage } from '../pages/CatalogPage';
+import { EventPage } from '../pages/EventPage';
 
 export function App() {
   return (
@@ -20,6 +22,7 @@ export function App() {
           <NavLink to="/" end>
             Главная
           </NavLink>
+          <NavLink to="/events">Афиша</NavLink>
           <NavLink to="/about">О сервисе</NavLink>
         </nav>
         <a className="campus-link" href="https://www.ystu.ru/" target="_blank" rel="noreferrer">
@@ -43,13 +46,20 @@ export function App() {
                   Встречи, открытия и свои люди — всё рядом. PolEvent объединяет внеучебную жизнь
                   университета в одном месте.
                 </p>
-                <Link className="button" to="/about">
-                  О сервисе
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </Link>
+                <div className="welcome-actions">
+                  <Link className="button" to="/events">
+                    Смотреть афишу
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </Link>
+                  <Link className="text-link" to="/about">
+                    О сервисе
+                  </Link>
+                </div>
               </main>
             }
           />
+          <Route path="/events" element={<CatalogPage />} />
+          <Route path="/events/:id" element={<EventPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route
             path="*"
