@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/manage/events")
@@ -33,14 +34,14 @@ public class EventManagementController {
     @PostMapping(consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     public ManagedEventDto create(@RequestPart EventRequest event,
-            Authentication auth) {
-        return events.save(null, event, auth.getName());
+            @RequestPart(required = false) MultipartFile photo, Authentication auth) {
+        return events.save(null, event, photo, auth.getName());
     }
 
     @PutMapping(value = "/{id}", consumes = "multipart/form-data")
     public ManagedEventDto update(@PathVariable Long id, @RequestPart EventRequest event,
-            Authentication auth) {
-        return events.save(id, event, auth.getName());
+            @RequestPart(required = false) MultipartFile photo, Authentication auth) {
+        return events.save(id, event, photo, auth.getName());
     }
 
     @DeleteMapping("/{id}")

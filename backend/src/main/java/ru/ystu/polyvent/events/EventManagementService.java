@@ -2,9 +2,11 @@ package ru.ystu.polyvent.events;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import ru.ystu.polyvent.users.AppUser;
 import ru.ystu.polyvent.users.Role;
@@ -16,13 +18,17 @@ public class EventManagementService {
     private final EventRepository events;
     private final CategoryRepository categories;
     private final UserRepository users;
+    private final EventPhotoRepository photos;
+    private final PhotoReader photoReader;
     private final Clock clock;
 
     public EventManagementService(EventRepository events, CategoryRepository categories, UserRepository users,
-            Clock clock) {
+            EventPhotoRepository photos, PhotoReader photoReader, Clock clock) {
         this.events = events;
         this.categories = categories;
         this.users = users;
+        this.photos = photos;
+        this.photoReader = photoReader;
         this.clock = clock;
     }
 
@@ -39,7 +45,7 @@ public class EventManagementService {
         return ManagedEventDto.from(accessible(id, editor(username)));
     }
 
-    public ManagedEventDto save(Long id, EventRequest request, String username) {
+    public ManagedEventDto save(Long id, EventRequest request, MultipartFile photo, String username) {
         AppUser user = editor(username);
         CampusEvent event = id == null ? new CampusEvent() : accessible(id, user);
         if (id != null) {
@@ -60,6 +66,7 @@ public class EventManagementService {
         if (category == null) {
             throw badRequest("Выберите категорию");
         }
+        EventPhoto image = photo == null ? null : photoReader.read(id, photo);
         event.update(title, description, location, organizer, request.startsAt(), category);
         if (id == null) {
             event.setOwner(user);
@@ -67,7 +74,17 @@ public class EventManagementService {
         } else if (!isManager(user)) {
             event.changeStatus(EventStatus.DRAFT, null);
         }
+        if (image != null) {
+            event.setPhotoVersion(UUID.randomUUID());
+        } else if (request.removePhoto()) {
+            event.setPhotoVersion(null);
+        }
         events.saveAndFlush(event);
+        if (image != null) {
+            photos.save(new EventPhoto(event.getId(), image.getContentType(), image.getData()));
+        } else if (request.removePhoto()) {
+            photos.deleteById(event.getId());
+        }
         return ManagedEventDto.from(event);
     }
 
@@ -107,6 +124,18 @@ public class EventManagementService {
         event.changeStatus(status, status == EventStatus.REJECTED ? note : null);
         events.flush();
         return ManagedEventDto.from(event);
+    }
+
+    @Transactional(readOnly = true)
+    public EventPhoto photo(Long id, String username) {
+        CampusEvent event = events.findById(id).orElseThrow(this::notFound);
+        if (event.getStatus() != EventStatus.PUBLISHED) {
+            AppUser user = username == null ? null : users.findByUsername(username).orElse(null);
+            if (user == null || (!isManager(user) && (user.getRole() != Role.ORGANIZER || !owns(event, user)))) {
+                throw notFound();
+            }
+        }
+        return photos.findById(id).orElseThrow(this::notFound);
     }
 
     private AppUser editor(String username) {
