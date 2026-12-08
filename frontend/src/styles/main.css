@@ -2084,3 +2084,6 @@ main p {
     gap: 18px;
   }
 }
+
+.site-header { flex-wrap: wrap; }
+.site-header nav { flex-wrap: wrap; }
