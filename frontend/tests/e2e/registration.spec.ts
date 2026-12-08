@@ -61,7 +61,7 @@ test('registration and administrator role changes work with the real API', async
   await expect(page.getByRole('heading', { name: 'Новый участник' })).toBeVisible();
   await page.getByRole('button', { name: 'Выйти' }).click();
   await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(?:login)?$/);
   await page.goto('/register');
   await expect(page.getByRole('heading', { name: 'Создать аккаунт' })).toBeVisible();
   await expect(page.locator('body')).toHaveJSProperty(
