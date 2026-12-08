@@ -1,0 +1,87 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: polyvent_test
+          POSTGRES_USER: polyvent
+          POSTGRES_PASSWORD: polyvent_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U polyvent -d polyvent_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/polyvent_test
+      TEST_DATABASE_USERNAME: polyvent
+      TEST_DATABASE_PASSWORD: polyvent_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: npm ci && npm run lint && npm test && npm run build
+        working-directory: frontend
+      - run: chmod +x mvnw && ./mvnw -B -ntp clean checkstyle:check package
+        working-directory: backend
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ github.event_name == 'workflow_dispatch' && 'chromium firefox' || 'chromium' }}
+        working-directory: frontend
+      - name: Generate temporary test password
+        run: |
+          test_password=$(openssl rand -hex 24)
+          echo "::add-mask::$test_password"
+          echo "APP_ADMIN_PASSWORD=$test_password" >> "$GITHUB_ENV"
+      - name: Start application
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/polyvent_test
+          DB_USERNAME: polyvent
+          DB_PASSWORD: polyvent_test
+          APP_DEMO_DATA: 'true'
+        run: |
+          java -jar backend/target/polyvent.jar > application.log 2>&1 &
+          echo $! > application.pid
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/actuator/health/readiness; then exit 0; fi
+            sleep 2
+          done
+          cat application.log
+          exit 1
+      - name: Browser tests
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8080
+          FULL_E2E: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: npm run test:e2e
+        working-directory: frontend
+      - name: Stop application
+        if: always()
+        run: if [ -f application.pid ]; then kill "$(cat application.pid)" || true; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-reports
+          path: |
+            backend/target/surefire-reports/
+            frontend/test-results/
+            frontend/playwright-report/
+            application.log

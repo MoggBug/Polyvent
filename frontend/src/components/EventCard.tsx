@@ -10,7 +10,7 @@ interface EventCardProps {
 export function EventCard({ event }: EventCardProps) {
   return (
     <Link className="event-card" to={`/events/${event.id}`}>
-      <EventPoster category={event.category} />
+      <EventPoster category={event.category} photoUrl={event.photoUrl} alt={`Обложка: ${event.title}`} />
       <div className="event-card__body">
         <h2 className="event-card__title">{event.title}</h2>
         <p className="event-card__meta">

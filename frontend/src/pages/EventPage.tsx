@@ -15,6 +15,8 @@ type EventSnapshot =
   | { status: 'ready'; event: CampusEvent }
   | { status: 'error'; error: ApiError };
 
+import { EventRegistration } from '../components/EventRegistration';
+
 export function EventPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -81,7 +83,7 @@ export function EventPage() {
         <LoadState status={status} error={error} onRetry={retry}>
           {event ? (
             <article className="event-detail">
-              <EventPoster category={event.category} />
+              <EventPoster category={event.category} photoUrl={event.photoUrl} alt={`Обложка: ${event.title}`} />
               <div className="event-detail__body">
                 <div className="eyebrow">{event.category.name.toUpperCase()}</div>
                 <h1>{event.title}</h1>
@@ -112,6 +114,8 @@ export function EventPage() {
                   </div>
                 </dl>
                 <p className="event-detail__description">{event.description}</p>
+{event.socialPostUrl && <p><a href={event.socialPostUrl} target="_blank" rel="noopener noreferrer">Пост о мероприятии</a></p>}
+<EventRegistration event={event} />
               </div>
             </article>
           ) : null}

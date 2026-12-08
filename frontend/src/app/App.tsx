@@ -4,7 +4,21 @@ import { AboutPage } from '../pages/AboutPage';
 import { CatalogPage } from '../pages/CatalogPage';
 import { EventPage } from '../pages/EventPage';
 
+import { LoginPage } from '../pages/LoginPage';
+import { AccountPage } from '../pages/AccountPage';
+import { AccountMenu } from '../components/AccountMenu';
+import { RequireAuth } from '../auth/RequireAuth';
+import { RegisterPage } from '../pages/RegisterPage';
+import { AdminPage } from '../pages/AdminPage';
+import { EventManagementPage } from '../pages/EventManagementPage';
+import { EventEditorPage } from '../pages/EventEditorPage';
+import { MyEventsPage } from '../pages/MyEventsPage';
+import { EventParticipantsPage } from '../pages/EventParticipantsPage';
+
+import { useAuth } from '../auth/AuthContext';
+
 export function App() {
+  const { user } = useAuth();
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main-content">
@@ -24,14 +38,33 @@ export function App() {
           </NavLink>
           <NavLink to="/events">Афиша</NavLink>
           <NavLink to="/about">О сервисе</NavLink>
-        </nav>
+        <NavLink to="/account">Кабинет</NavLink>
+{user?.role === 'ORGANIZER' && <NavLink to="/organizer">Организатору</NavLink>}
+{user?.role === 'MODERATOR' && <NavLink to="/moderation">Модерация</NavLink>}
+{user?.role === 'ADMIN' && <NavLink to="/admin">Пользователи</NavLink>}
+{user && user.role !== 'STUDENT' && <NavLink to="/manage/events">События</NavLink>}
+{user && <NavLink to="/my-events">Мои мероприятия</NavLink>}
+</nav>
         <a className="campus-link" href="https://www.ystu.ru/" target="_blank" rel="noreferrer">
           КАМПУС ЯГТУ
           <ArrowUpRight size={15} aria-hidden="true" />
         </a>
+        <AccountMenu />
       </header>
       <div id="main-content" tabIndex={-1}>
         <Routes>
+<Route path="/login" element={<LoginPage />} />
+<Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+<Route path="/organizer" element={<RequireAuth role="ORGANIZER"><AccountPage area="organizer" /></RequireAuth>} />
+<Route path="/moderation" element={<RequireAuth role="MODERATOR"><AccountPage area="moderation" /></RequireAuth>} />
+<Route path="/register" element={<RegisterPage />} />
+<Route path="/admin" element={<RequireAuth role="ADMIN"><AdminPage /></RequireAuth>} />
+<Route path="/manage/events" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventManagementPage /></RequireAuth>} />
+<Route path="/manage/events/new" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventEditorPage key="new" /></RequireAuth>} />
+<Route path="/manage/events/:id/edit" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventEditorPage /></RequireAuth>} />
+<Route path="/my-events" element={<RequireAuth><MyEventsPage /></RequireAuth>} />
+<Route path="/manage/events/:id/participants" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventParticipantsPage /></RequireAuth>} />
+
           <Route
             path="/"
             element={

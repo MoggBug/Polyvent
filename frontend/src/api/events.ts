@@ -12,6 +12,8 @@ export interface CampusEvent {
   organizerName: string;
   startsAt: string;
   category: Category;
+  photoUrl?: string | null;
+  socialPostUrl?: string | null;
 }
 
 export interface EventsQuery {
@@ -22,7 +24,7 @@ export interface EventsQuery {
 export class ApiError extends Error {
   readonly status: number;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message = status === 404 ? 'Мероприятие не найдено' : 'Не удалось загрузить данные') {
     super(message);
     this.status = status;
   }
@@ -40,10 +42,10 @@ async function describeError(response: Response): Promise<string> {
   return `Сервер ответил ошибкой ${response.status}. Повторите попытку позже.`;
 }
 
-async function getJson<T>(url: string): Promise<T> {
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url);
+    response = signal ? await fetch(url, { signal }) : await fetch(url);
   } catch {
     throw new ApiError(0, 'Не удалось связаться с сервером. Проверьте подключение.');
   }
@@ -89,3 +91,6 @@ export function formatCampusDate(iso: string): string {
     month: 'short',
   }).format(new Date(iso));
 }
+
+export function getCategories(signal: AbortSignal) { return getJson<Category[]>("/api/categories", signal); }
+export function getEvent(id: string, signal: AbortSignal) { return getJson<CampusEvent>(`/api/events/${encodeURIComponent(id)}`, signal); }

@@ -9,7 +9,7 @@ FROM eclipse-temurin:21-jdk-jammy AS backend
 WORKDIR /app/backend
 COPY backend/ ./
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
-RUN ./mvnw -B -ntp clean package
+RUN chmod +x mvnw && ./mvnw -B -ntp -DskipTests clean package
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

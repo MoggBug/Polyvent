@@ -1,0 +1,202 @@
+.registration-panel {
+  margin-top: 30px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffefa;
+}
+.registration-panel h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+.registration-panel p {
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.registration-panel .button {
+  margin-top: 8px;
+  min-height: 44px;
+}
+.registration-panel button:disabled,
+.registrations-page button:disabled,
+.participants-page button:disabled {
+  opacity: 0.6;
+}
+.participant-count,
+.registration-confirmed,
+.participants-count {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.registration-confirmed {
+  color: #315b41;
+  font-weight: 600;
+}
+.registration-list-link {
+  display: inline-block;
+  padding: 12px 4px;
+  margin-left: 16px;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.registration-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 28px;
+}
+.registration-filters .button {
+  min-height: 44px;
+  padding: 12px 16px;
+  font-size: 12px;
+}
+.registration-filters [aria-pressed='true'] {
+  background: var(--ink);
+  color: #fffefa;
+}
+.registration-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.participants-page .back-link {
+  display: flex;
+  width: fit-content;
+}
+.participants-event-title {
+  font-size: 25px;
+  line-height: 1.4;
+  margin-block: 26px 10px;
+  overflow-wrap: anywhere;
+}
+.participants-count {
+  margin-block: 30px 20px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.participants-count:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 5px;
+}
+.participants-list {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+.participant-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffefa;
+}
+.participant-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.participant-details h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.participant-details p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.participant-row > .text-button {
+  min-height: 44px;
+}
+.participant-confirmation {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.participant-confirmation .event-buttons {
+  margin-top: 12px;
+}
+.participant-confirmation .form-error {
+  margin-top: 14px;
+}
+.account-events-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  border-radius: 6px;
+}
+.account-events-link:hover {
+  color: var(--orange);
+}
+@media (max-width: 1100px) {
+  .site-header {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 20px 0;
+    gap: 15px;
+  }
+  .site-header nav {
+    order: 3;
+    flex-basis: 100%;
+    min-width: 0;
+    height: 48px;
+    gap: 24px;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .site-header nav a {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .site-header nav a.active:after {
+    bottom: 0;
+  }
+  .header-actions {
+    margin-left: auto;
+  }
+}
+@media (max-width: 560px) {
+  .registration-panel {
+    padding: 20px 16px;
+  }
+  .registration-panel h2 {
+    font-size: 19px;
+  }
+  .registration-list-link {
+    margin-left: 0;
+    display: block;
+    width: fit-content;
+    margin-top: 8px;
+  }
+  .participant-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 16px;
+    justify-items: start;
+  }
+  .participant-confirmation {
+    width: 100%;
+    padding: 16px;
+  }
+  .participants-event-title {
+    font-size: 22px;
+  }
+  .account-link-text {
+    display: none;
+  }
+  .account-link {
+    padding: 9px;
+  }
+  .account-menu {
+    gap: 2px;
+  }
+  .site-header nav {
+    gap: 22px;
+  }
+}

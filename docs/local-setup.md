@@ -1,65 +1,29 @@
-# Локальный запуск Polyvent
+# Локальный запуск
 
-## Запуск в Docker
-
-Нужны Docker и Docker Compose v2. Из корня репозитория запустите:
+## Docker
 
 ```sh
-docker compose up --build --wait --wait-timeout 120
+docker compose up --build --wait --wait-timeout 180
 ```
 
-В PowerShell та же команда доступна через `./scripts/start-local.ps1`. При необходимости скопируйте `.env.example` в `.env` и измените порты или учётные данные. По умолчанию приложение и PostgreSQL доступны только на локальном интерфейсе, на портах 8080 и 5432 соответственно.
+Приложение: http://localhost:8080, БД: localhost:5432. Порты опубликованы только на локальном интерфейсе. `.env.example` содержит локальные настройки; сохраните свои значения в игнорируемом `.env`. Остановка `docker compose down` сохраняет именованный том `pgdata`.
 
-При первом запуске PostgreSQL 17 создаёт базы `polyvent` и `polyvent_test`. Приложение использует `polyvent`. Для подключения тестов из системы укажите `jdbc:postgresql://localhost:5432/polyvent_test` и учётные данные из локальной конфигурации.
+При первом создании БД инициализируется `polyvent_test`, схема каждой базы создаётся Flyway при запуске соответствующего приложения/тестов. При старом томе создание тестовой базы выполняется отдельно. Изменение пароля в .env не меняет пароль уже существующей роли PostgreSQL.
 
-Проверки после запуска:
+## JAR
 
-| Адрес | Результат |
-| --- | --- |
-| http://localhost:8080/ | Главная страница |
-| http://localhost:8080/about | Раздел «О сервисе», доступный при прямом открытии и обновлении |
-| http://localhost:8080/api/info | JSON с названием и версией приложения |
-| http://localhost:8080/actuator/health/readiness | Статус `UP` при доступной БД |
+Нужны Java 21, Node.js 24 и доступная PostgreSQL. Соберите frontend: `cd frontend`, `npm ci`, `npm run build`. Для backend задайте отдельную тестовую базу и выполните `mvnw clean checkstyle:check package`. В PowerShell используйте `mvnw.cmd`. Скрипт `scripts/build.ps1` выполняет обе сборки и Java-тесты.
 
-Остановите окружение командой `docker compose down`. Именованный том `pgdata` сохраняет обе базы между запусками. PostgreSQL применяет настройки инициализации при создании пустого тома. При изменении пароля существующей базы обновите и настройки PostgreSQL, и `.env`.
-
-## Сборка общего JAR
-
-Нужны Java 21 и Node.js 24. В PowerShell из корня репозитория выполните `./scripts/build.ps1`. Те же шаги можно выполнить вручную:
-
-```sh
-(cd frontend && npm ci && npm run build)
-(cd backend && ./mvnw -B -ntp clean package)
-```
-
-На Windows при ручном запуске используйте `mvnw.cmd`. Maven включает содержимое `frontend/dist` в `BOOT-INF/classes/static/` файла `backend/target/polyvent.jar`.
-
-Чтобы запустить JAR отдельно, поднимите только PostgreSQL командой `docker compose up --wait db` и выполните из корня:
+Из корня с заданными DB_URL, DB_USERNAME и DB_PASSWORD:
 
 ```sh
 java -jar backend/target/polyvent.jar --spring.profiles.active=local
 ```
 
-Для базы с изменёнными портом или учётными данными передайте процессу Java переменные `DB_URL`, `DB_USERNAME` и `DB_PASSWORD`. Compose читает `.env` сам, а при прямом запуске Java переменные задаются в оболочке. `APP_PORT` задаёт порт приложения, `APP_VERSION` отображается в `/api/info`.
+APP_PORT задаёт порт, APP_VERSION — версию в `/api/info`. Readiness: `/actuator/health/readiness`. Работают прямые адреса `/events`, `/events/{id}`, `/about`, вход, кабинеты и формы управления.
 
-## Схема и демо-данные
+## Демо
 
-С этапа 05 приложение применяет Flyway V1 при старте: создаёт категории и мероприятия и добавляет шесть категорий. Hibernate использует `ddl-auto=validate`. По умолчанию таблица событий остаётся пустой.
+APP_DEMO_DATA=true включает шесть будущих событий и подготовленные STUDENT/ORGANIZER/MODERATOR аккаунты. Их пароли задаются APP_DEMO_STUDENT_PASSWORD, APP_DEMO_ORGANIZER_PASSWORD, APP_DEMO_MODERATOR_PASSWORD. Имена пользователей: student, organizer, moderator. Демо используется только для локальной проверки.
 
-Для прямого запуска из корня репозитория явно включите демо:
-
-```sh
-java -jar backend/target/polyvent.jar --spring.profiles.active=local --app.demo-data=true
-```
-
-Альтернатива — передать процессу Java переменную окружения `APP_DEMO_DATA=true`. Инициализатор добавляет шесть опубликованных событий на следующие 1–6 московских дней только при полностью пустой таблице событий. При наличии хотя бы одной записи он ничего не меняет; существующие правки сохраняются. Отключение флага не удаляет ранее созданные демо-события.
-
-Compose сейчас не передаёт `APP_DEMO_DATA` в сервис `app`; установка этого значения только в `.env` не включает демо. Для разового запуска приложения с демо при доступной БД можно выполнить из корня (основной сервис приложения останавливается, БД и том сохраняются):
-
-```sh
-docker compose stop app
-docker compose up --wait db
-docker compose run --rm --build --service-ports -e APP_DEMO_DATA=true app
-```
-
-Последняя команда работает в переднем плане; после её остановки вернуться к обычному режиму можно командой `docker compose up -d app`. Созданные записи останутся в томе. Команда разового запуска приведена по конфигурации Compose, но не проверена с Docker-демоном. Прямой запуск JAR с отдельной PostgreSQL, V1, демо и сохранение правок после перезапуска проверены 08.12.2026.
+Для первого администратора задайте APP_ADMIN_USERNAME и собственный APP_ADMIN_PASSWORD. Пустой пароль не создаёт администратора. Наполнение не сбрасывает существующие пароли, события или участие. Отключение флага не удаляет уже созданные данные.
