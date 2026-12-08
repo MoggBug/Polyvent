@@ -19,3 +19,5 @@
 | ФТ-15 | Список участников своего события | [EventRegistrationApiTest](../backend/src/test/java/ru/ystu/polyvent/registrations/EventRegistrationApiTest.java) |
 
 Полные результаты: [протокол](test-results.md). Клиентские сценарии дополнительно проверяются компонентными тестами в `frontend/src/pages` и Playwright в `frontend/tests/e2e`. Фото, версии и ссылка на пост проверяются в `EventManagementApiTest`; регистрация аккаунта и защита роли ADMIN — в `UserApiTest`.
+
+ФТ-16: сохранение состояния проверено отдельным перезапуском PostgreSQL и приложения, включая участие и фотографии; результат — в [приёмке](release-checklist.md).
