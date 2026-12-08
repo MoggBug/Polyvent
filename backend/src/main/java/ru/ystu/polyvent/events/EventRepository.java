@@ -1,6 +1,24 @@
 package ru.ystu.polyvent.events;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface EventRepository extends JpaRepository<CampusEvent, Long> {
+    @EntityGraph(attributePaths = "category")
+    @Query("""
+            select event from CampusEvent event
+            where event.status = :status
+              and event.startsAt >= :from
+              and event.startsAt < :until
+              and (:category = '' or event.category.slug = :category)
+            order by event.startsAt, event.id
+            """)
+    List<CampusEvent> findPublishedEvents(EventStatus status, Instant from, Instant until, String category);
+
+    @EntityGraph(attributePaths = "category")
+    Optional<CampusEvent> findByIdAndStatus(Long id, EventStatus status);
 }
