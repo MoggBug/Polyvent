@@ -17,6 +17,35 @@ async function create(page: Page, title: string) {
   await page.getByLabel('Категория', { exact: true }).selectOption({ label: 'Спорт' });
   await page.getByLabel('Дата и время (Москва)').fill('2030-12-10T18:30');
   await page.getByLabel('Место проведения').fill('Корпус А, аудитория 101');
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 500;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#dce6cf';
+    ctx.fillRect(0, 0, 800, 500);
+    ctx.fillStyle = '#eb6c3d';
+    ctx.fillRect(80, 80, 200, 340);
+    ctx.fillStyle = '#24342d';
+    ctx.font = 'bold 60px sans-serif';
+    ctx.fillText('CAMPUS', 330, 230);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.getByLabel('Фотография-обложка').setInputFiles({
+    name: 'campus.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  });
+  await expect(page.getByAltText('Предпросмотр обложки')).toBeVisible();
+  if (process.env.QA_SCREENSHOTS === 'true') {
+    await page.screenshot({
+      path: `test-results/editor-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+  }
+  const response = page.waitForResponse(
+    (r) => r.url().endsWith('/api/manage/events') && r.request().method() === 'POST',
+  );
   await page.getByRole('button', { name: 'Сохранить черновик' }).click();
   const result = await response;
   expect(result.status()).toBe(201);

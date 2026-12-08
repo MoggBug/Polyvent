@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -62,6 +62,35 @@ function open(fails = false) {
   );
   return fetchMock;
 }
+
+test('editing uses Moscow time and submits the version and photo together', async () => {
+  const fetchMock = open();
+  const user = userEvent.setup();
+  expect(await screen.findByLabelText('Дата и время (Москва)')).toHaveValue('2030-12-10T18:30');
+  fireEvent.change(screen.getByLabelText('Дата и время (Москва)'), {
+    target: { value: '2030-12-11T19:45' },
+  });
+  await user.upload(
+    screen.getByLabelText('Фотография-обложка'),
+    new File(['photo'], 'cover.png', { type: 'image/png' }),
+  );
+  await user.click(screen.getByRole('button', { name: 'Сохранить изменения' }));
+  expect(await screen.findByText('Мероприятие сохранено')).toBeInTheDocument();
+  const request = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT')?.[1];
+  expect(request?.headers).toEqual({ 'X-CSRF-TOKEN': 'token' });
+  const body = request?.body as FormData;
+  const payload = await new Promise<string>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsText(body.get('event') as Blob);
+  });
+  expect(JSON.parse(payload)).toMatchObject({
+    version: 3,
+    startsAt: '2030-12-11T16:45:00.000Z',
+    categoryId: 1,
+  });
+  expect((body.get('photo') as File).name).toBe('cover.png');
+});
 
 test('a save conflict preserves the form and does not show success', async () => {
   open(true);
