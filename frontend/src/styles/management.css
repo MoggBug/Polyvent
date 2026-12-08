@@ -324,3 +324,5 @@
     font-size: 12px;
   }
 }
+
+.event-photo { object-fit: cover; width: 100%; }

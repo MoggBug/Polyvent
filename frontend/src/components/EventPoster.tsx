@@ -14,7 +14,8 @@ interface EventPosterProps {
   photoUrl?: string | null;
 }
 
-export function EventPoster({ category }: EventPosterProps) {
+export function EventPoster({ category, photoUrl }: EventPosterProps) {
+  if (photoUrl) return <img className="event-poster event-photo" src={photoUrl} alt="Обложка мероприятия" loading="lazy" />;
   const slug = typeof category === 'string' ? category : category.slug;
   const name = typeof category === 'string' ? ({ culture: 'Культура', science: 'Наука и технологии', sport: 'Спорт', community: 'Сообщество', career: 'Карьера', volunteer: 'Волонтёрство' }[slug] ?? slug) : category.name;
   const accent = CATEGORY_ACCENTS[slug] ?? 'var(--ink)';

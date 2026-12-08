@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { getManagedEvent, saveEvent, type ManagedEvent } from '../api/management';
@@ -22,10 +22,13 @@ export function EventEditorPage() {
     categoryId: '',
     removePhoto: false,
   });
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
   const [error, setError] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +59,12 @@ export function EventEditorPage() {
     return () => controller.abort();
   }, [id, attempt]);
 
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
   function field(name: string, value: string) {
     setForm((current) => ({ ...current, [name]: value }));
   }
@@ -72,7 +81,7 @@ export function EventEditorPage() {
           version: entry?.version,
           startsAt: new Date(`${form.startsAt}:00+03:00`).toISOString(),
         },
-        null,
+        file,
       );
       navigate('/manage/events', { replace: true, state: { message: 'Мероприятие сохранено' } });
     } catch (failure) {
@@ -119,6 +128,7 @@ export function EventEditorPage() {
         <Link to="/manage/events">К списку мероприятий</Link>
       </main>
     );
+  const photo = preview || (!form.removePhoto && entry?.event.photoUrl);
 
   return (
     <main className="container event-editor-page">
@@ -200,6 +210,45 @@ export function EventEditorPage() {
             value={form.organizerName}
             onChange={(event) => field('organizerName', event.target.value)}
           />
+          <label htmlFor="event-photo">Фотография-обложка</label>
+          <input
+            ref={photoInput}
+            id="event-photo"
+            type="file"
+            accept="image/jpeg,image/png"
+            onChange={(event) => {
+              const selected = event.target.files?.[0] || null;
+              if (selected && (selected.size === 0 || selected.size > 5 * 1024 * 1024)) {
+                setMessage('Выберите фото размером до 5 МБ');
+                event.target.value = '';
+                return;
+              }
+              setFile(selected);
+              setPreview(selected ? URL.createObjectURL(selected) : '');
+              setForm((current) => ({ ...current, removePhoto: false }));
+              setMessage('');
+            }}
+          />
+          <p className="field-hint">
+            JPEG или PNG, до 5 МБ и 16 мегапикселей. Фото появится в афише и карточке события.
+          </p>
+          {photo && (
+            <div className="editor-photo">
+              <img src={photo} alt="Предпросмотр обложки" />
+              <button
+                className="text-button danger"
+                type="button"
+                onClick={() => {
+                  setFile(null);
+                  setPreview('');
+                  setForm((current) => ({ ...current, removePhoto: true }));
+                  if (photoInput.current) photoInput.current.value = '';
+                }}
+              >
+                Убрать фото
+              </button>
+            </div>
+          )}
           {message && (
             <p className="form-error" role="alert">
               {message}

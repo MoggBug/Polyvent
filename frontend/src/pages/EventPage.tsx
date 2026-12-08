@@ -81,7 +81,7 @@ export function EventPage() {
         <LoadState status={status} error={error} onRetry={retry}>
           {event ? (
             <article className="event-detail">
-              <EventPoster category={event.category} />
+              <EventPoster category={event.category} photoUrl={event.photoUrl} />
               <div className="event-detail__body">
                 <div className="eyebrow">{event.category.name.toUpperCase()}</div>
                 <h1>{event.title}</h1>
