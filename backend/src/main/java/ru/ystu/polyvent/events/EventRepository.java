@@ -21,4 +21,10 @@ public interface EventRepository extends JpaRepository<CampusEvent, Long> {
 
     @EntityGraph(attributePaths = "category")
     Optional<CampusEvent> findByIdAndStatus(Long id, EventStatus status);
+
+    @EntityGraph(attributePaths = {"category", "owner"})
+    List<CampusEvent> findAllByOrderByStartsAtDescIdDesc();
+
+    @EntityGraph(attributePaths = {"category", "owner"})
+    List<CampusEvent> findByOwnerIdOrderByStartsAtDescIdDesc(Long ownerId);
 }

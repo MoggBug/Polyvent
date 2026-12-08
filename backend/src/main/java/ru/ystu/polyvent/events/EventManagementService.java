@@ -1,0 +1,130 @@
+package ru.ystu.polyvent.events;
+
+import java.time.Clock;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import ru.ystu.polyvent.users.AppUser;
+import ru.ystu.polyvent.users.Role;
+import ru.ystu.polyvent.users.UserRepository;
+
+@Service
+@Transactional
+public class EventManagementService {
+    private final EventRepository events;
+    private final CategoryRepository categories;
+    private final UserRepository users;
+    private final Clock clock;
+
+    public EventManagementService(EventRepository events, CategoryRepository categories, UserRepository users,
+            Clock clock) {
+        this.events = events;
+        this.categories = categories;
+        this.users = users;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ManagedEventDto> list(String username) {
+        AppUser user = editor(username);
+        return (isManager(user) ? events.findAllByOrderByStartsAtDescIdDesc()
+                : events.findByOwnerIdOrderByStartsAtDescIdDesc(user.getId()))
+                .stream().map(ManagedEventDto::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ManagedEventDto find(Long id, String username) {
+        return ManagedEventDto.from(accessible(id, editor(username)));
+    }
+
+    public ManagedEventDto save(Long id, EventRequest request, String username) {
+        AppUser user = editor(username);
+        CampusEvent event = id == null ? new CampusEvent() : accessible(id, user);
+        if (id != null) {
+            checkVersion(event, request.version());
+            if (!isManager(user) && event.getStatus() == EventStatus.PENDING) {
+                throw conflict("Событие на модерации. Дождитесь решения");
+            }
+        }
+        String title = text(request.title(), 255, "Укажите название до 255 символов");
+        String description = text(request.description(), 10000, "Укажите описание до 10000 символов");
+        String location = text(request.location(), 255, "Укажите место до 255 символов");
+        String organizer = text(request.organizerName(), 255, "Укажите организатора до 255 символов");
+        if (request.startsAt() == null || !request.startsAt().isAfter(clock.instant())
+                || request.startsAt().isAfter(clock.instant().plusSeconds(5L * 366 * 24 * 60 * 60))) {
+            throw badRequest("Выберите будущую дату в пределах пяти лет");
+        }
+        Category category = request.categoryId() == null ? null : categories.findById(request.categoryId()).orElse(null);
+        if (category == null) {
+            throw badRequest("Выберите категорию");
+        }
+        event.update(title, description, location, organizer, request.startsAt(), category);
+        if (id == null) {
+            event.setOwner(user);
+            event.changeStatus(EventStatus.DRAFT, null);
+        } else if (!isManager(user)) {
+            event.changeStatus(EventStatus.DRAFT, null);
+        }
+        events.saveAndFlush(event);
+        return ManagedEventDto.from(event);
+    }
+
+    public void delete(Long id, Long version, String username) {
+        CampusEvent event = accessible(id, editor(username));
+        checkVersion(event, version);
+        events.delete(event);
+        events.flush();
+    }
+
+    private AppUser editor(String username) {
+        AppUser user = users.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if (!isManager(user) && user.getRole() != Role.ORGANIZER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Нет прав на управление мероприятиями");
+        }
+        return user;
+    }
+
+    private CampusEvent accessible(Long id, AppUser user) {
+        CampusEvent event = events.findById(id).orElseThrow(this::notFound);
+        if (!isManager(user) && !owns(event, user)) {
+            throw notFound();
+        }
+        return event;
+    }
+
+    private boolean owns(CampusEvent event, AppUser user) {
+        return event.getOwner() != null && event.getOwner().getId().equals(user.getId());
+    }
+
+    private boolean isManager(AppUser user) {
+        return user.getRole() == Role.ADMIN || user.getRole() == Role.MODERATOR;
+    }
+
+    private void checkVersion(CampusEvent event, Long version) {
+        if (version == null || event.getVersion() != version) {
+            throw conflict("Событие изменилось. Обновите страницу перед сохранением");
+        }
+    }
+
+    private String text(String value, int maximum, String message) {
+        if (value == null || value.isBlank() || value.strip().length() > maximum) {
+            throw badRequest(message);
+        }
+        return value.strip();
+    }
+
+    private ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Мероприятие или фотография не найдены");
+    }
+
+    private ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    }
+
+    private ResponseStatusException conflict(String message) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, message);
+    }
+}

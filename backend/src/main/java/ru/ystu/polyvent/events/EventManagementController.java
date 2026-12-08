@@ -1,0 +1,51 @@
+package ru.ystu.polyvent.events;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/manage/events")
+public class EventManagementController {
+    private final EventManagementService events;
+
+    public EventManagementController(EventManagementService events) { this.events = events; }
+
+    @GetMapping
+    public List<ManagedEventDto> list(Authentication auth) { return events.list(auth.getName()); }
+
+    @GetMapping("/{id}")
+    public ManagedEventDto find(@PathVariable Long id, Authentication auth) {
+        return events.find(id, auth.getName());
+    }
+
+    @PostMapping(consumes = "multipart/form-data")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ManagedEventDto create(@RequestPart EventRequest event,
+            Authentication auth) {
+        return events.save(null, event, auth.getName());
+    }
+
+    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
+    public ManagedEventDto update(@PathVariable Long id, @RequestPart EventRequest event,
+            Authentication auth) {
+        return events.save(id, event, auth.getName());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id, @RequestParam Long version, Authentication auth) {
+        events.delete(id, version, auth.getName());
+    }
+
+}
