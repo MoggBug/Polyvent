@@ -29,3 +29,4 @@ management:
       show-details: never
 app:
   version: ${APP_VERSION:local}
+  demo-data: ${APP_DEMO_DATA:false}
