@@ -125,6 +125,9 @@ export function EventEditorPage() {
       <main className="container detail-page">
         <h1>Событие на модерации</h1>
         <p>Дождитесь решения, прежде чем менять заявку.</p>
+        <p>
+          <Link to={`/manage/events/${entry.event.id}/participants`}>Участники мероприятия</Link>
+        </p>
         <Link to="/manage/events">К списку мероприятий</Link>
       </main>
     );
@@ -137,6 +140,11 @@ export function EventEditorPage() {
       </Link>
       <span className="eyebrow">{id ? 'РЕДАКТИРОВАНИЕ' : 'НОВОЕ СОБЫТИЕ'}</span>
       <h1>{id ? 'Редактировать мероприятие' : 'Создать мероприятие'}</h1>
+      {entry && (
+        <Link className="button button-light" to={`/manage/events/${entry.event.id}/participants`}>
+          Участники мероприятия
+        </Link>
+      )}
       {!manager && entry?.status === 'PUBLISHED' && (
         <p className="moderation-note">
           После сохранения событие станет черновиком и исчезнет из афиши до повторного одобрения.

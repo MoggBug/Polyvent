@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, UserRound } from 'lucide-react';
+import { CalendarDays, LogOut, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
@@ -43,9 +43,17 @@ export function AccountMenu() {
     );
   return (
     <div className="account-menu">
-      <Link className="account-link" to="/account">
+      <Link className="account-link" to="/account" aria-label="Мой профиль">
         <UserRound size={17} />
-        Мой профиль
+        <span className="account-link-text">Мой профиль</span>
+      </Link>
+      <Link
+        className="account-events-link"
+        to="/my-events"
+        aria-label="Мои мероприятия"
+        title="Мои мероприятия"
+      >
+        <CalendarDays size={18} />
       </Link>
       <button
         className="logout-button"

@@ -67,6 +67,9 @@ export function EventActions({
   return (
     <div className="event-actions">
       <div className="event-buttons">
+        <Link className="button button-light" to={`/manage/events/${entry.event.id}/participants`}>
+          Участники
+        </Link>
         {(manager || entry.status !== 'PENDING') && (
           <Link className="button button-light" to={`/manage/events/${entry.event.id}/edit`}>
             Редактировать

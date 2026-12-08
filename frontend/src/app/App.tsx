@@ -12,6 +12,8 @@ import { RegisterPage } from '../pages/RegisterPage';
 import { AdminPage } from '../pages/AdminPage';
 import { EventManagementPage } from '../pages/EventManagementPage';
 import { EventEditorPage } from '../pages/EventEditorPage';
+import { MyEventsPage } from '../pages/MyEventsPage';
+import { EventParticipantsPage } from '../pages/EventParticipantsPage';
 
 export function App() {
   return (
@@ -52,6 +54,8 @@ export function App() {
 <Route path="/manage/events" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventManagementPage /></RequireAuth>} />
 <Route path="/manage/events/new" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventEditorPage key="new" /></RequireAuth>} />
 <Route path="/manage/events/:id/edit" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventEditorPage /></RequireAuth>} />
+<Route path="/my-events" element={<RequireAuth><MyEventsPage /></RequireAuth>} />
+<Route path="/manage/events/:id/participants" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventParticipantsPage /></RequireAuth>} />
 
           <Route
             path="/"

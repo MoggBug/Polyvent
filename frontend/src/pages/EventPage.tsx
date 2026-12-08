@@ -15,6 +15,8 @@ type EventSnapshot =
   | { status: 'ready'; event: CampusEvent }
   | { status: 'error'; error: ApiError };
 
+import { EventRegistration } from '../components/EventRegistration';
+
 export function EventPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -112,6 +114,7 @@ export function EventPage() {
                   </div>
                 </dl>
                 <p className="event-detail__description">{event.description}</p>
+<EventRegistration event={event} />
               </div>
             </article>
           ) : null}

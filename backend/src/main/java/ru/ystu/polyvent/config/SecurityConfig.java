@@ -28,6 +28,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+                        .requestMatchers("/api/events/*/registration", "/api/registrations/**").authenticated()
                         .requestMatchers("/api/manage/**").authenticated()
                         .requestMatchers("/api/admin", "/api/admin/**").access(currentRole(users, Role.ADMIN))
                         .requestMatchers("/api/organizer", "/api/organizer/**").access(currentRole(users, Role.ORGANIZER))

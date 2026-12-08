@@ -17,3 +17,5 @@ createRoot(document.getElementById('root')!).render(
 );
 
 import './styles/management.css';
+
+import './styles/registrations.css';

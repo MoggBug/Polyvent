@@ -112,9 +112,13 @@ export function AccountPage({
             остаться после пар.
           </h2>
           <p>Посмотри, что происходит в кампусе, и выбери что-нибудь по душе.</p>
-          <Link className="button button-dark" to="/">
+          <Link className="button button-dark" to="/events">
             Открыть афишу
             <ArrowUpRight size={18} />
+          </Link>
+          <Link className="workspace-link" to="/my-events">
+            Мои мероприятия
+            <ArrowUpRight size={16} />
           </Link>
           {area === 'account' && profile.role === 'ORGANIZER' && (
             <Link className="workspace-link" to="/organizer">
