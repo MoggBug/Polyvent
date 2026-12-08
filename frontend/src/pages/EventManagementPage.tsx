@@ -120,7 +120,7 @@ export function EventManagementPage() {
                   · {entry.event.location}
                 </p>
                 {manager && (
-                  <p className="event-author">Автор: {entry.ownerName || 'Учебное событие'}</p>
+                  <p className="event-author">Автор: {entry.ownerName || 'Событие кампуса'}</p>
                 )}
                 {entry.moderationNote && (
                   <p className="moderation-note">Причина отклонения: {entry.moderationNote}</p>
