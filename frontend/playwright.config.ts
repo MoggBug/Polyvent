@@ -12,7 +12,13 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    ...(process.env.FULL_E2E === 'true' ? [
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 800 } } },
+    ] : []),
+  ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
