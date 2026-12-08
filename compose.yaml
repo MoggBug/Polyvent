@@ -24,6 +24,10 @@ services:
       DB_USERNAME: ${DB_USERNAME:-polyvent}
       DB_PASSWORD: ${DB_PASSWORD:-polyvent_local}
       APP_VERSION: ${APP_VERSION:-local}
+      APP_DEMO_DATA: ${APP_DEMO_DATA:-false}
+      APP_DEMO_STUDENT_PASSWORD: ${APP_DEMO_STUDENT_PASSWORD:-Student123!}
+      APP_DEMO_ORGANIZER_PASSWORD: ${APP_DEMO_ORGANIZER_PASSWORD:-Organizer123!}
+      APP_DEMO_MODERATOR_PASSWORD: ${APP_DEMO_MODERATOR_PASSWORD:-Moderator123!}
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     depends_on:
