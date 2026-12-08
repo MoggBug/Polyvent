@@ -28,6 +28,7 @@ test('login, session restore, role restriction and logout work together', async 
     page.getByRole('heading', { name: 'Этот раздел доступен другой роли' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Выйти' }).click();
+  await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
   expect((await context.request.get('/api/auth/me')).status()).toBe(401);
   await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'С возвращением' })).toBeVisible();
@@ -63,6 +64,7 @@ test('organizer and moderator get access only to their workspaces', async ({ pag
     await page.reload();
     await expect(page.getByRole('heading', { name: account.title })).toBeVisible();
     await page.getByRole('button', { name: 'Выйти' }).click();
+  await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
   }
 });
