@@ -18,6 +18,7 @@ export function EventEditorPage() {
     description: '',
     location: '',
     organizerName: user?.displayName || '',
+    socialPostUrl: '',
     startsAt: '',
     categoryId: '',
     removePhoto: false,
@@ -45,6 +46,7 @@ export function EventEditorPage() {
             description: saved.event.description,
             location: saved.event.location,
             organizerName: saved.event.organizerName,
+            socialPostUrl: saved.event.socialPostUrl || '',
             startsAt: new Date(new Date(saved.event.startsAt).getTime() + 3 * 3600000)
               .toISOString()
               .slice(0, 16),
@@ -77,6 +79,7 @@ export function EventEditorPage() {
         entry?.event.id ?? null,
         {
           ...form,
+          socialPostUrl: form.socialPostUrl.trim(),
           categoryId: Number(form.categoryId),
           version: entry?.version,
           startsAt: new Date(`${form.startsAt}:00+03:00`).toISOString(),
@@ -218,6 +221,20 @@ export function EventEditorPage() {
             value={form.organizerName}
             onChange={(event) => field('organizerName', event.target.value)}
           />
+          <label htmlFor="event-social-post">Ссылка на пост в соцсетях (необязательно)</label>
+          <input
+            id="event-social-post"
+            type="url"
+            maxLength={2048}
+            placeholder="https://vk.com/wall-123456_789"
+            aria-describedby="event-social-post-hint"
+            value={form.socialPostUrl}
+            onChange={(event) => field('socialPostUrl', event.target.value)}
+          />
+          <p id="event-social-post-hint" className="field-hint">
+            Ссылка на запись на стене или пост в сообществе, начинающаяся с http:// или https://.
+            Можно оставить пустым.
+          </p>
           <label htmlFor="event-photo">Фотография-обложка</label>
           <input
             ref={photoInput}

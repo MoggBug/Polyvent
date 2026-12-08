@@ -114,6 +114,7 @@ export function EventPage() {
                   </div>
                 </dl>
                 <p className="event-detail__description">{event.description}</p>
+{event.socialPostUrl && <p><a href={event.socialPostUrl} target="_blank" rel="noopener noreferrer">Пост о мероприятии</a></p>}
 <EventRegistration event={event} />
               </div>
             </article>

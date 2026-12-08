@@ -1,5 +1,7 @@
 package ru.ystu.polyvent.events;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -58,6 +60,7 @@ public class EventManagementService {
         String description = text(request.description(), 10000, "Укажите описание до 10000 символов");
         String location = text(request.location(), 255, "Укажите место до 255 символов");
         String organizer = text(request.organizerName(), 255, "Укажите организатора до 255 символов");
+        String socialPostUrl = socialPostUrl(request.socialPostUrl());
         if (request.startsAt() == null || !request.startsAt().isAfter(clock.instant())
                 || request.startsAt().isAfter(clock.instant().plusSeconds(5L * 366 * 24 * 60 * 60))) {
             throw badRequest("Выберите будущую дату в пределах пяти лет");
@@ -68,6 +71,7 @@ public class EventManagementService {
         }
         EventPhoto image = photo == null ? null : photoReader.read(id, photo);
         event.update(title, description, location, organizer, request.startsAt(), category);
+        event.setSocialPostUrl(socialPostUrl);
         if (id == null) {
             event.setOwner(user);
             event.changeStatus(EventStatus.DRAFT, null);
@@ -174,6 +178,25 @@ public class EventManagementService {
             throw badRequest(message);
         }
         return value.strip();
+    }
+
+    private String socialPostUrl(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String url = value.strip();
+        if (url.length() <= 2048) {
+            try {
+                URI uri = new URI(url);
+                if (("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                        && uri.getHost() != null && uri.getRawUserInfo() == null) {
+                    return url;
+                }
+            } catch (URISyntaxException ignored) {
+                // Invalid URLs are reported with the same message as unsupported schemes.
+            }
+        }
+        throw badRequest("Укажите ссылку на пост в формате http:// или https:// длиной до 2048 символов");
     }
 
     private ResponseStatusException notFound() {

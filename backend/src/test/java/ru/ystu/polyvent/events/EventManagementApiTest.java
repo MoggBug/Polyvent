@@ -185,6 +185,63 @@ class EventManagementApiTest {
     }
 
     @Test
+    void socialPostUrlIsSavedPublishedUpdatedAndRemoved() throws Exception {
+        MockHttpSession admin = login("admin");
+        String originalUrl = "https://vk.com/wall-123456_789?from=event#post";
+        Snapshot draft = snapshot(save(admin, null, body(0, "  " + originalUrl + "  "), null)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.event.socialPostUrl").value(originalUrl)));
+        Snapshot published = snapshot(change(admin, draft, "PUBLISHED", ""));
+        mvc.perform(get("/api/events/" + draft.id()))
+                .andExpect(jsonPath("$.socialPostUrl").value(originalUrl));
+        mvc.perform(get("/api/events"))
+                .andExpect(jsonPath("$[0].socialPostUrl").value(originalUrl));
+        mvc.perform(get("/api/manage/events/" + draft.id()).session(admin))
+                .andExpect(jsonPath("$.event.socialPostUrl").value(originalUrl));
+
+        String updatedUrl = "http://ok.ru/group/123/topic/456";
+        Snapshot updated = snapshot(save(admin, draft.id(), body(published.version(), updatedUrl), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.event.socialPostUrl").value(updatedUrl)));
+        mvc.perform(get("/api/events/" + draft.id()))
+                .andExpect(jsonPath("$.socialPostUrl").value(updatedUrl));
+        save(admin, draft.id(), body(updated.version(), "   "), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.event.socialPostUrl").isEmpty());
+        mvc.perform(get("/api/events/" + draft.id()))
+                .andExpect(jsonPath("$.socialPostUrl").isEmpty());
+    }
+
+    @Test
+    void socialPostUrlIsOptionalAndAcceptsNullOrEmptyValues() throws Exception {
+        MockHttpSession organizer = login("organizer");
+        save(organizer, null, body(0), null)
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.event.socialPostUrl").isEmpty());
+        save(organizer, null, body(0, null), null)
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.event.socialPostUrl").isEmpty());
+        for (String empty : List.of("", "   ")) {
+            save(organizer, null, body(0, empty), null)
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.event.socialPostUrl").isEmpty());
+        }
+    }
+
+    @Test
+    void invalidSocialPostUrlsAreRejectedWithoutChangingTheEvent() throws Exception {
+        MockHttpSession organizer = login("organizer");
+        String originalUrl = "https://vk.com/wall-123456_789";
+        Snapshot draft = snapshot(save(organizer, null, body(0, originalUrl), null));
+        for (String invalid : List.of("javascript:alert(1)", "data:text/html,test", "ftp://vk.com/post",
+                "//vk.com/post", "vk.com/wall-1_2", "https:///post", "https://vk.com/a b",
+                "https://user:password@vk.com/post", "https://vk.com/" + "a".repeat(2048))) {
+            save(organizer, null, body(0, invalid), null).andExpect(status().isBadRequest());
+            save(organizer, draft.id(), body(draft.version(), invalid), null).andExpect(status().isBadRequest());
+        }
+        assertEquals(1, events.count());
+        mvc.perform(get("/api/manage/events/" + draft.id()).session(organizer))
+                .andExpect(jsonPath("$.event.socialPostUrl").value(originalUrl))
+                .andExpect(jsonPath("$.version").value(draft.version()));
+    }
+
+    @Test
     void allWritingOperationsRequireCsrf() throws Exception {
         MockHttpSession admin = login("admin");
         Snapshot created = snapshot(save(admin, null, body(0), null));
@@ -205,6 +262,11 @@ class EventManagementApiTest {
                  "organizerName":"Студклуб","startsAt":"2030-12-10T15:30:00Z","categoryId":%d,
                  "version":%d,"removePhoto":false}
                 """.formatted(categoryId, version);
+    }
+
+    private String body(long version, String socialPostUrl) {
+        String value = socialPostUrl == null ? "null" : "\"" + socialPostUrl + "\"";
+        return body(version).replace("\"removePhoto\":false", "\"removePhoto\":false,\"socialPostUrl\":" + value);
     }
 
     private MockMultipartFile json(String body) {

@@ -35,6 +35,9 @@ public class CampusEvent {
     @Column(name = "organizer_name", nullable = false)
     private String organizerName;
 
+    @Column(name = "social_post_url", length = 2048)
+    private String socialPostUrl;
+
     @Column(name = "starts_at", nullable = false)
     private Instant startsAt;
 
@@ -90,6 +93,9 @@ public class CampusEvent {
     public String getOrganizerName() {
         return organizerName;
     }
+
+    public String getSocialPostUrl() { return socialPostUrl; }
+    public void setSocialPostUrl(String socialPostUrl) { this.socialPostUrl = socialPostUrl; }
 
     public Instant getStartsAt() {
         return startsAt;

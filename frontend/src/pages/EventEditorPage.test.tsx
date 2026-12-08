@@ -24,7 +24,8 @@ const saved = {
   moderationNote: null,
 };
 
-function open(fails = false) {
+function open(fails = false, socialPostUrl?: string | null) {
+  const entry = { ...saved, event: { ...saved.event, socialPostUrl } };
   const fetchMock = vi.fn(async (path: string, options?: RequestInit) => {
     if (path === '/api/auth/me')
       return {
@@ -41,9 +42,9 @@ function open(fails = false) {
             status: 409,
             json: async () => ({ detail: 'Событие изменилось. Обновите страницу' }),
           }
-        : { ok: true, json: async () => saved };
-    if (path === '/api/manage/events') return { ok: true, json: async () => [saved] };
-    return { ok: true, json: async () => saved };
+        : { ok: true, json: async () => entry };
+    if (path === '/api/manage/events') return { ok: true, json: async () => [entry] };
+    return { ok: true, json: async () => entry };
   });
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal(
@@ -88,9 +89,37 @@ test('editing uses Moscow time and submits the version and photo together', asyn
     version: 3,
     startsAt: '2030-12-11T16:45:00.000Z',
     categoryId: 1,
+    socialPostUrl: '',
   });
   expect((body.get('photo') as File).name).toBe('cover.png');
 });
+
+test.each([
+  [null, 'https://vk.com/wall-123456_789'],
+  ['https://vk.com/wall-123456_789', 'https://ok.ru/group/123/topic/456'],
+  ['https://vk.com/wall-123456_789', ''],
+])(
+  'the optional social post URL can be added, changed or cleared (%s -> %s)',
+  async (before, after) => {
+    const fetchMock = open(false, before);
+    const user = userEvent.setup();
+    const input = await screen.findByLabelText('Ссылка на пост в соцсетях (необязательно)');
+    expect(input).not.toBeRequired();
+    expect(input).toHaveValue(before || '');
+    await user.clear(input);
+    if (after) await user.type(input, after);
+    await user.click(screen.getByRole('button', { name: 'Сохранить изменения' }));
+    expect(await screen.findByText('Мероприятие сохранено')).toBeInTheDocument();
+    const request = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT')?.[1];
+    const body = request?.body as FormData;
+    const payload = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(body.get('event') as Blob);
+    });
+    expect(JSON.parse(payload)).toMatchObject({ socialPostUrl: after });
+  },
+);
 
 test('a save conflict preserves the form and does not show success', async () => {
   open(true);

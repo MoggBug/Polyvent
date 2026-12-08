@@ -21,6 +21,7 @@ export interface EventInput {
   description: string;
   location: string;
   organizerName: string;
+  socialPostUrl?: string | null;
   startsAt: string;
   categoryId: number;
   version?: number;

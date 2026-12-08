@@ -13,6 +13,7 @@ export interface CampusEvent {
   startsAt: string;
   category: Category;
   photoUrl?: string | null;
+  socialPostUrl?: string | null;
 }
 
 export interface EventsQuery {
