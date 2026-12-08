@@ -16,7 +16,7 @@ export function LoginPage() {
   const [message, setMessage] = useState('');
   const requested = (location.state as { from?: string } | null)?.from;
   const destination =
-    requested && ['/account', '/organizer', '/moderation', '/admin'].includes(requested)
+    requested && (['/account', '/organizer', '/moderation', '/admin', '/my-events', '/manage/events', '/manage/events/new'].includes(requested) || /^\/events\/[0-9]+$/.test(requested) || /^\/manage\/events\/[0-9]+\/(edit|participants)$/.test(requested))
       ? requested
       : '/account';
 
