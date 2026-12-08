@@ -78,6 +78,37 @@ public class EventManagementService {
         events.flush();
     }
 
+    public ManagedEventDto changeStatus(Long id, EventStatus status, String note, Long version, String username) {
+        AppUser user = editor(username);
+        CampusEvent event = accessible(id, user);
+        checkVersion(event, version);
+        if (status == null || status == event.getStatus()) {
+            throw conflict("Статус уже изменён. Обновите список");
+        }
+        if (status == EventStatus.PENDING) {
+            if (event.getStatus() != EventStatus.DRAFT && event.getStatus() != EventStatus.REJECTED) {
+                throw conflict("На модерацию можно отправить черновик или отклонённое событие");
+            }
+        } else {
+            if (!isManager(user)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Публикация доступна модератору и администратору");
+            }
+            if (status == EventStatus.REJECTED) {
+                if (event.getStatus() != EventStatus.PENDING) {
+                    throw conflict("Отклонить можно только заявку на модерации");
+                }
+                note = text(note, 1000, "Укажите причину отклонения до 1000 символов");
+            }
+        }
+        if ((status == EventStatus.PENDING || status == EventStatus.PUBLISHED)
+                && !event.getStartsAt().isAfter(clock.instant())) {
+            throw badRequest("Обновите дату: мероприятие уже началось");
+        }
+        event.changeStatus(status, status == EventStatus.REJECTED ? note : null);
+        events.flush();
+        return ManagedEventDto.from(event);
+    }
+
     private AppUser editor(String username) {
         AppUser user = users.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));

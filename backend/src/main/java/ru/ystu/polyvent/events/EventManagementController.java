@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -48,4 +49,11 @@ public class EventManagementController {
         events.delete(id, version, auth.getName());
     }
 
+    @PostMapping("/{id}/status")
+    public ManagedEventDto status(@PathVariable Long id, @RequestBody StatusRequest request, Authentication auth) {
+        return events.changeStatus(id, request.status(), request.note(), request.version(), auth.getName());
+    }
+
+    public record StatusRequest(EventStatus status, String note, Long version) {
+    }
 }
