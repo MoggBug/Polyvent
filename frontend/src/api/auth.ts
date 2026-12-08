@@ -26,7 +26,7 @@ export async function getCurrentUser(signal?: AbortSignal, path = '/api/auth/me'
   return response.json() as Promise<CurrentUser>;
 }
 
-async function csrfHeaders() {
+export async function csrfHeaders() {
   const tokenResponse = await fetch('/api/auth/csrf', { credentials: 'same-origin' });
   if (!tokenResponse.ok) throw new ApiError(tokenResponse.status);
   const csrf = (await tokenResponse.json()) as { headerName: string; token: string };

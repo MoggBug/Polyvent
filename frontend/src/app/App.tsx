@@ -10,6 +10,8 @@ import { AccountMenu } from '../components/AccountMenu';
 import { RequireAuth } from '../auth/RequireAuth';
 import { RegisterPage } from '../pages/RegisterPage';
 import { AdminPage } from '../pages/AdminPage';
+import { EventManagementPage } from '../pages/EventManagementPage';
+import { EventEditorPage } from '../pages/EventEditorPage';
 
 export function App() {
   return (
@@ -47,6 +49,9 @@ export function App() {
 <Route path="/moderation" element={<RequireAuth role="MODERATOR"><AccountPage area="moderation" /></RequireAuth>} />
 <Route path="/register" element={<RegisterPage />} />
 <Route path="/admin" element={<RequireAuth role="ADMIN"><AdminPage /></RequireAuth>} />
+<Route path="/manage/events" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventManagementPage /></RequireAuth>} />
+<Route path="/manage/events/new" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventEditorPage key="new" /></RequireAuth>} />
+<Route path="/manage/events/:id/edit" element={<RequireAuth roles={['ORGANIZER','MODERATOR']}><EventEditorPage /></RequireAuth>} />
 
           <Route
             path="/"

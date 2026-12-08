@@ -12,6 +12,7 @@ export interface CampusEvent {
   organizerName: string;
   startsAt: string;
   category: Category;
+  photoUrl?: string | null;
 }
 
 export interface EventsQuery {

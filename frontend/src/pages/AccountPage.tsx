@@ -134,6 +134,12 @@ export function AccountPage({
               <ArrowUpRight size={16} />
             </Link>
           )}
+          {profile.role !== 'STUDENT' && (
+            <Link className="workspace-link" to="/manage/events">
+              Управление мероприятиями
+              <ArrowUpRight size={16} />
+            </Link>
+          )}
         </section>
       </div>
     </main>
