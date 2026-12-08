@@ -4,6 +4,11 @@ import { AboutPage } from '../pages/AboutPage';
 import { CatalogPage } from '../pages/CatalogPage';
 import { EventPage } from '../pages/EventPage';
 
+import { LoginPage } from '../pages/LoginPage';
+import { AccountPage } from '../pages/AccountPage';
+import { AccountMenu } from '../components/AccountMenu';
+import { RequireAuth } from '../auth/RequireAuth';
+
 export function App() {
   return (
     <div className="site-shell">
@@ -24,14 +29,21 @@ export function App() {
           </NavLink>
           <NavLink to="/events">Афиша</NavLink>
           <NavLink to="/about">О сервисе</NavLink>
-        </nav>
+        <NavLink to="/account">Кабинет</NavLink>
+</nav>
         <a className="campus-link" href="https://www.ystu.ru/" target="_blank" rel="noreferrer">
           КАМПУС ЯГТУ
           <ArrowUpRight size={15} aria-hidden="true" />
         </a>
+        <AccountMenu />
       </header>
       <div id="main-content" tabIndex={-1}>
         <Routes>
+<Route path="/login" element={<LoginPage />} />
+<Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+<Route path="/organizer" element={<RequireAuth role="ORGANIZER"><AccountPage area="organizer" /></RequireAuth>} />
+<Route path="/moderation" element={<RequireAuth role="MODERATOR"><AccountPage area="moderation" /></RequireAuth>} />
+
           <Route
             path="/"
             element={

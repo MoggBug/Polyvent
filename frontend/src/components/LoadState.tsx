@@ -1,3 +1,48 @@
+import { ArrowRight, CalendarDays, RefreshCw } from 'lucide-react';
+
+export function LoadingEvents() {
+  return (
+    <div className="event-grid" role="status" aria-label="Загружаем мероприятия">
+      {[0, 1, 2].map((number) => (
+        <div className="skeleton-card" key={number}>
+          <div />
+          <span />
+          <span />
+        </div>
+      ))}
+      <span className="sr-only">Загружаем мероприятия…</span>
+    </div>
+  );
+}
+
+export function LoadError({ retry }: { retry: () => void }) {
+  return (
+    <div className="state-panel" role="alert">
+      <RefreshCw size={32} strokeWidth={1.5} />
+      <h3>Не удалось загрузить мероприятия</h3>
+      <p>Проверьте соединение и попробуйте ещё раз.</p>
+      <button className="button button-dark" onClick={retry}>
+        Попробовать снова
+        <ArrowRight size={17} />
+      </button>
+    </div>
+  );
+}
+
+export function EmptyEvents({ reset }: { reset: () => void }) {
+  return (
+    <div className="state-panel">
+      <CalendarDays size={36} strokeWidth={1.3} />
+      <h3>Пока нет подходящих событий</h3>
+      <p>Попробуйте другую дату или посмотрите все категории.</p>
+      <button className="button button-dark" onClick={reset}>
+        Сбросить фильтры
+        <ArrowRight size={17} />
+      </button>
+    </div>
+  );
+}
+
 import { LoaderCircle, RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ApiError } from '../api/events';
