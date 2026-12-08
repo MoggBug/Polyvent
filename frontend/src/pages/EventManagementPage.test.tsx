@@ -59,6 +59,24 @@ function open(role: Role, status = initial.status, fails = false) {
   return fetchMock;
 }
 
+test('organizer submits a draft and cannot see a publish action', async () => {
+  const fetchMock = open('ORGANIZER');
+  const user = userEvent.setup();
+  await screen.findByRole('heading', { name: 'Мои события' });
+  expect(screen.queryByRole('button', { name: 'Опубликовать' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'На модерацию' }));
+  expect(await screen.findByText('На модерации', { selector: 'span' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Редактировать' })).not.toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledWith(
+    '/api/manage/events/7/status',
+    expect.objectContaining({
+      method: 'POST',
+      headers: { 'X-CSRF-TOKEN': 'token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'PENDING', note: '', version: 0 }),
+    }),
+  );
+});
+
 test('admin must confirm deletion and cancelling sends no request', async () => {
   const fetchMock = open('ADMIN');
   const user = userEvent.setup();
@@ -73,6 +91,22 @@ test('admin must confirm deletion and cancelling sends no request', async () => 
   expect(fetchMock).toHaveBeenCalledWith(
     '/api/manage/events/7?version=0',
     expect.objectContaining({ method: 'DELETE' }),
+  );
+});
+
+test('moderator supplies a rejection reason and an outdated request shows an error', async () => {
+  const fetchMock = open('MODERATOR', 'PENDING', true);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: /^Отклонить$/ }));
+  await user.type(screen.getByLabelText('Причина отклонения'), 'Уточните место');
+  await user.click(screen.getByRole('button', { name: 'Отклонить заявку' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Событие изменилось');
+  expect(screen.queryByText('Статус сохранён')).not.toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledWith(
+    '/api/manage/events/7/status',
+    expect.objectContaining({
+      body: JSON.stringify({ status: 'REJECTED', note: 'Уточните место', version: 0 }),
+    }),
   );
 });
 
