@@ -1,3 +1,4 @@
+import { adminPassword } from './credentials';
 import { expect, test } from '@playwright/test';
 
 test('registration and administrator role changes work with the real API', async ({
@@ -27,7 +28,7 @@ test('registration and administrator role changes work with the real API', async
     await adminPage.getByLabel('Логин', { exact: true }).fill('admin');
     await adminPage
       .getByLabel('Пароль', { exact: true })
-      .fill(process.env.APP_E2E_ADMIN_PASSWORD || 'Admin123!');
+      .fill(adminPassword());
     await adminPage.getByRole('button', { name: 'Войти', exact: true }).click();
     const form = adminPage.getByRole('form', { name: `Роль ${username}`, exact: true });
     await expect(form).toBeVisible();

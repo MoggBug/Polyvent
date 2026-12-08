@@ -1,3 +1,4 @@
+import { adminPassword } from './credentials';
 import { expect, test, type Page } from '@playwright/test';
 
 async function login(page: Page, username: string, password: string) {
@@ -159,7 +160,7 @@ test('admin creates, publishes, edits and removes a photo event through the site
   let id: number | null = null;
   const title = `Админ ${test.info().project.name} ${Date.now()}`;
   try {
-    await login(page, 'admin', process.env.APP_E2E_ADMIN_PASSWORD || 'Admin123!');
+    await login(page, 'admin', adminPassword());
     id = await create(page, title);
     const card = page
       .getByRole('listitem')
