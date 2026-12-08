@@ -1,5 +1,5 @@
 package ru.ystu.polyvent.users;
 
 public enum Role {
-    STUDENT, ORGANIZER, MODERATOR
+    STUDENT, ORGANIZER, MODERATOR, ADMIN
 }

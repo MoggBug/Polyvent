@@ -36,6 +36,9 @@ management:
 app:
   version: ${APP_VERSION:local}
   demo-data: ${APP_DEMO_DATA:false}
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:}
   demo-users:
     student-password: ${APP_DEMO_STUDENT_PASSWORD:Student123!}
     organizer-password: ${APP_DEMO_ORGANIZER_PASSWORD:Organizer123!}
